@@ -12,6 +12,10 @@ The protected **Animation Settings** screen also lets the admin enable or disabl
 speed and intensity, and control staggered cards, hover movement, ambient background motion, the desktop cursor,
 the opening loader and reduced-motion accessibility behavior. These choices are stored in MongoDB too.
 
+The protected **Resume Manager** lets the admin upload or replace the live PDF resume from a phone or computer.
+The file is validated as a PDF, limited to 5 MB, stored in MongoDB and served automatically to every Resume button
+on the public portfolio. Future resume changes do not require a source-code edit or redeploy.
+
 ## Monorepo structure
 
 ```
@@ -108,9 +112,21 @@ content rather than rendering an empty site.
 Animation updates use the protected `PATCH /api/portfolio/animations` endpoint and do not overwrite the editable
 profile or project content. The public site follows the visitor's reduced-motion system preference by default.
 
+### Using the Resume Manager
+
+1. Sign in and click **Resume Manager** on the dashboard, or open `http://localhost:5173/admin/resume`
+2. Choose a PDF smaller than 5 MB from your phone or computer
+3. Click **Upload Live Resume** (or **Replace Live Resume** after the first upload)
+4. Preview the current file, then use a public Resume button to verify the download
+
+The upload uses the protected `PUT /api/portfolio/resume` endpoint. The current PDF is available publicly from
+`GET /api/portfolio/resume`, while its metadata is admin-only at `GET /api/portfolio/resume/meta`. Replacing a
+resume overwrites the previous database record so the public URL stays stable.
+
 ### Adding your assets
 
-- Resume: drop your PDF into `frontend/public/` as `resume-rohan.pdf`
+- Resume fallback: optionally place a PDF in `frontend/public/` as `resume-rohan.pdf`; once a PDF is uploaded through
+  Resume Manager, the database-backed version takes priority automatically
 - Certificate images: drop them into `frontend/public/certs/` matching the filenames in
   `src/data/certifications.js`
 - Project screenshots: replace the placeholder preview block in
@@ -178,7 +194,7 @@ production Vercel URL so CORS allows requests from it.
 backend/
 ├── config/db.js              MongoDB connection
 ├── data/                      Default portfolio content
-├── models/                    Contact.js, Admin.js, Portfolio.js
+├── models/                    Contact.js, Admin.js, Portfolio.js, Resume.js
 ├── controllers/               contactController.js, adminController.js, portfolioController.js
 ├── routes/                    contactRoutes.js, adminRoutes.js, portfolioRoutes.js
 ├── middleware/                auth.js, errorHandler.js, rateLimiter.js
@@ -196,7 +212,7 @@ frontend/src/
 ├── data/                       profile.js, skills.js, projects.js, certifications.js, journey.js, services.js
 ├── hooks/                      useActiveSection.js, usePortfolioAnimations.js
 ├── pages/                      Home.jsx, AdminLogin.jsx, AdminDashboard.jsx, PortfolioEditor.jsx,
-│                               AnimationSettings.jsx
+│                               AnimationSettings.jsx, ResumeManager.jsx
 ├── utils/                      api.js, animationSettings.js
 └── App.jsx / main.jsx
 ```

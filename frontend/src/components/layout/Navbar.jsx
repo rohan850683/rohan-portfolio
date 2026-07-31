@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "../../context/ThemeContext";
 import { useActiveSection } from "../../hooks/useActiveSection";
 import { usePortfolio } from "../../context/PortfolioContext";
+import { getResumeDownloadUrl } from "../../utils/resume";
 
 const NAV_LINKS = [
   { id: "home", label: "Home" },
@@ -73,7 +74,7 @@ const Navbar = () => {
             {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
           </button>
           <a
-            href={profile.resumeUrl}
+            href={getResumeDownloadUrl(profile.resumeUrl)}
             download
             className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-emerald-500 text-base-950 font-semibold text-sm hover:bg-emerald-400 transition-colors"
           >
@@ -114,7 +115,7 @@ const Navbar = () => {
               ))}
               <li>
                 <a
-                  href={profile.resumeUrl}
+                  href={getResumeDownloadUrl(profile.resumeUrl)}
                   download
                   className="mt-2 flex items-center justify-center gap-2 px-4 py-3 rounded-md bg-emerald-500 text-base-950 font-semibold"
                 >

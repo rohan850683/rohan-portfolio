@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, ImagePlus, Loader2, LogOut, Plus, RefreshCw, Save, Trash2, WandSparkles } from "lucide-react";
+import { ArrowLeft, FileText, ImagePlus, Loader2, LogOut, Plus, RefreshCw, Save, Trash2, WandSparkles } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import toast, { Toaster } from "react-hot-toast";
 import api from "../utils/api";
@@ -178,6 +178,7 @@ const PortfolioEditor = () => {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Link to="/admin/dashboard" className="inline-flex items-center gap-2 px-3 py-2 rounded-md glass text-sm text-slate-300 hover:text-emerald-400"><ArrowLeft size={16} /> Enquiries</Link>
+            <Link to="/admin/resume" className="inline-flex items-center gap-2 px-3 py-2 rounded-md glass text-sm text-slate-300 hover:text-emerald-400"><FileText size={16} /> Resume</Link>
             <Link to="/admin/animations" className="inline-flex items-center gap-2 px-3 py-2 rounded-md glass text-sm text-slate-300 hover:text-emerald-400"><WandSparkles size={16} /> Animations</Link>
             <button onClick={loadPortfolio} disabled={saving} className="inline-flex items-center gap-2 px-3 py-2 rounded-md glass text-sm text-slate-300 hover:text-emerald-400"><RefreshCw size={16} /> Reload</button>
             <button onClick={savePortfolio} disabled={saving} className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-emerald-500 text-base-950 text-sm font-semibold hover:bg-emerald-400 disabled:opacity-60">
@@ -198,6 +199,15 @@ const PortfolioEditor = () => {
         <div className="space-y-5">
           {activeTab === "Profile" && (
             <>
+              <Panel
+                title="Resume"
+                description="Upload or replace the PDF used by every Resume button on the public portfolio."
+                action={(
+                  <Link to="/admin/resume" className="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-emerald-500/10 text-emerald-400 text-xs font-semibold hover:bg-emerald-500/20">
+                    <FileText size={15} /> Open Resume Manager
+                  </Link>
+                )}
+              />
               <Panel title="Profile photo" description="Upload a JPG, PNG or WebP image smaller than 1 MB.">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
                   <div className="w-32 h-32 rounded-full overflow-hidden bg-base-800 border border-white/10 flex items-center justify-center">
@@ -214,7 +224,7 @@ const PortfolioEditor = () => {
                 <div className="grid md:grid-cols-2 gap-4">
                   {[
                     ["Name", "name"], ["Primary title", "title"], ["Secondary title", "secondaryTitle"], ["Availability", "availability"],
-                    ["Location", "location"], ["Email", "email"], ["Phone", "phone"], ["Resume URL", "resumeUrl"],
+                    ["Location", "location"], ["Email", "email"], ["Phone", "phone"],
                     ["WhatsApp URL", "whatsapp"], ["GitHub URL", "github"], ["LinkedIn URL", "linkedin"], ["Instagram URL", "instagram"],
                   ].map(([label, key]) => <Field key={key} label={label} value={form.profile[key]} onChange={(value) => setProfile(key, value)} />)}
                 </div>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowLeft,
+  FileText,
   Gauge,
   Layers3,
   Loader2,
@@ -148,6 +149,7 @@ const AnimationSettings = () => {
           <div className="flex flex-wrap items-center gap-2">
             <Link to="/admin/dashboard" className="inline-flex items-center gap-2 px-3 py-2 rounded-md glass text-sm text-slate-300 hover:text-emerald-400"><ArrowLeft size={16} /> Dashboard</Link>
             <Link to="/admin/editor" className="inline-flex items-center gap-2 px-3 py-2 rounded-md glass text-sm text-slate-300 hover:text-emerald-400"><Layers3 size={16} /> Portfolio Editor</Link>
+            <Link to="/admin/resume" className="inline-flex items-center gap-2 px-3 py-2 rounded-md glass text-sm text-slate-300 hover:text-emerald-400"><FileText size={16} /> Resume</Link>
             <button type="button" onClick={loadSettings} disabled={saving} className="inline-flex items-center gap-2 px-3 py-2 rounded-md glass text-sm text-slate-300 hover:text-emerald-400"><RefreshCw size={16} /> Reload</button>
             <button type="button" onClick={saveSettings} disabled={saving} className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-emerald-500 text-base-950 text-sm font-semibold hover:bg-emerald-400 disabled:opacity-60">
               {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} {saving ? "Saving..." : "Save Settings"}

@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { Github, Linkedin, Instagram, ArrowRight, Download, Mail } from "lucide-react";
 import { usePortfolio } from "../../context/PortfolioContext";
 import { usePortfolioAnimations } from "../../hooks/usePortfolioAnimations";
+import { getResumeDownloadUrl } from "../../utils/resume";
 
 const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
@@ -42,7 +43,7 @@ const Hero = () => {
             View My Work <ArrowRight size={16} />
           </button>
           <a
-            href={profile.resumeUrl}
+            href={getResumeDownloadUrl(profile.resumeUrl)}
             download
             className="inline-flex items-center gap-2 px-5 py-3 rounded-md glass text-slate-200 font-semibold text-sm hover:border-emerald-400/40 transition-all"
           >

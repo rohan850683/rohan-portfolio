@@ -1,5 +1,8 @@
 const Portfolio = require("../models/Portfolio");
+const Resume = require("../models/Resume");
 const defaultPortfolio = require("../data/defaultPortfolio");
+
+const MAX_RESUME_SIZE = 5 * 1024 * 1024;
 
 const ANIMATION_KEYS = [
   "enabled",
@@ -38,19 +41,144 @@ const rejectOversizedContent = (content) => {
   return null;
 };
 
+const buildResumeUrl = (req) => `${req.protocol}://${req.get("host")}/api/portfolio/resume`;
+
+const sanitizeFilename = (value) => {
+  let decoded = value || "Rohan_Resume.pdf";
+  try {
+    decoded = decodeURIComponent(decoded);
+  } catch {
+    // Keep the original value if it was not URI encoded.
+  }
+
+  const withoutPath = decoded.split(/[\\/]/).pop();
+  const cleaned = withoutPath.replace(/[^a-zA-Z0-9._() -]/g, "_").replace(/\s+/g, " ").trim();
+  return (cleaned || "Rohan_Resume.pdf").slice(0, 180);
+};
+
+const resumeMetadata = (resume, req) => ({
+  exists: true,
+  filename: resume.filename,
+  mimeType: resume.mimeType,
+  size: resume.size,
+  updatedAt: resume.updatedAt,
+  url: buildResumeUrl(req),
+});
+
 // @route GET /api/portfolio
 // @access Public
 const getPortfolio = async (req, res, next) => {
   try {
-    const portfolio = await Portfolio.findOne({ key: "main" }).lean();
-    const data = portfolio
+    const [portfolio, resume] = await Promise.all([
+      Portfolio.findOne({ key: "main" }).lean(),
+      Resume.findOne({ key: "main" }).select("_id").lean(),
+    ]);
+    const savedData = portfolio
       ? {
           ...defaultPortfolio,
           ...portfolio,
           animations: { ...defaultPortfolio.animations, ...(portfolio.animations || {}) },
         }
       : defaultPortfolio;
+    const data = {
+      ...savedData,
+      profile: {
+        ...defaultPortfolio.profile,
+        ...(savedData.profile || {}),
+        resumeUrl: resume ? buildResumeUrl(req) : savedData.profile?.resumeUrl,
+      },
+    };
     res.json({ success: true, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @route GET /api/portfolio/resume/meta
+// @access Private (admin)
+const getResumeMetadata = async (req, res, next) => {
+  try {
+    const resume = await Resume.findOne({ key: "main" })
+      .select("filename mimeType size updatedAt")
+      .lean();
+
+    res.json({
+      success: true,
+      data: resume ? resumeMetadata(resume, req) : { exists: false },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @route GET /api/portfolio/resume
+// @access Public
+const getResume = async (req, res, next) => {
+  try {
+    const resume = await Resume.findOne({ key: "main" }).lean();
+    if (!resume) {
+      return res.status(404).json({ success: false, message: "Resume has not been uploaded yet" });
+    }
+
+    const pdfBuffer = Buffer.isBuffer(resume.data)
+      ? resume.data
+      : Buffer.from(resume.data?.buffer || resume.data);
+    const disposition = req.query.download === "1" ? "attachment" : "inline";
+    const encodedFilename = encodeURIComponent(resume.filename);
+
+    res.set({
+      "Content-Type": "application/pdf",
+      "Content-Length": pdfBuffer.length,
+      "Content-Disposition": `${disposition}; filename="Rohan_Resume.pdf"; filename*=UTF-8''${encodedFilename}`,
+      "Cache-Control": "no-store, max-age=0",
+      "Last-Modified": new Date(resume.updatedAt).toUTCString(),
+      "X-Content-Type-Options": "nosniff",
+    });
+    return res.send(pdfBuffer);
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// @route PUT /api/portfolio/resume
+// @access Private (admin)
+const uploadResume = async (req, res, next) => {
+  try {
+    if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+      return res.status(400).json({ success: false, message: "Please select a PDF resume" });
+    }
+    if (req.body.length > MAX_RESUME_SIZE) {
+      return res.status(413).json({ success: false, message: "Resume must be smaller than 5 MB" });
+    }
+    if (req.body.subarray(0, 1024).indexOf(Buffer.from("%PDF-")) === -1) {
+      return res.status(400).json({ success: false, message: "Only a valid PDF resume can be uploaded" });
+    }
+
+    const filename = sanitizeFilename(req.get("x-resume-filename"));
+    if (!filename.toLowerCase().endsWith(".pdf")) {
+      return res.status(400).json({ success: false, message: "Resume filename must end with .pdf" });
+    }
+
+    const resume = await Resume.findOneAndUpdate(
+      { key: "main" },
+      {
+        $set: {
+          filename,
+          mimeType: "application/pdf",
+          size: req.body.length,
+          data: req.body,
+          updatedBy: req.admin._id,
+        },
+        $setOnInsert: { key: "main" },
+      },
+      { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
+    ).select("filename mimeType size updatedAt").lean();
+
+    res.json({
+      success: true,
+      message: "Resume replaced successfully",
+      data: resumeMetadata(resume, req),
+    });
   } catch (error) {
     next(error);
   }
@@ -125,4 +253,11 @@ const updateAnimationSettings = async (req, res, next) => {
   }
 };
 
-module.exports = { getPortfolio, updatePortfolio, updateAnimationSettings };
+module.exports = {
+  getPortfolio,
+  updatePortfolio,
+  updateAnimationSettings,
+  getResumeMetadata,
+  getResume,
+  uploadResume,
+};

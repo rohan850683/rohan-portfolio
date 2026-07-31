@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { FilePenLine, LogOut, WandSparkles } from "lucide-react";
+import { FilePenLine, FileText, LogOut, WandSparkles } from "lucide-react";
 import toast, { Toaster } from "react-hot-toast";
 import api from "../utils/api";
 import { useAdminAuth } from "../context/AdminAuthContext";
@@ -91,6 +91,12 @@ const AdminDashboard = () => {
             <h1 className="font-display font-bold text-2xl text-slate-100 mt-1">Welcome, {admin?.name || "Admin"}</h1>
           </div>
           <div className="flex flex-wrap items-center justify-end gap-2">
+            <Link
+              to="/admin/resume"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-md glass text-slate-300 text-sm font-semibold hover:text-emerald-400 transition-colors"
+            >
+              <FileText size={16} /> Resume Manager
+            </Link>
             <Link
               to="/admin/animations"
               className="inline-flex items-center gap-2 px-4 py-2 rounded-md glass text-slate-300 text-sm font-semibold hover:text-emerald-400 transition-colors"

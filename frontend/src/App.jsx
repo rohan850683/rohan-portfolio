@@ -4,6 +4,7 @@ import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
 import PortfolioEditor from "./pages/PortfolioEditor";
 import AnimationSettings from "./pages/AnimationSettings";
+import ResumeManager from "./pages/ResumeManager";
 import ProtectedRoute from "./components/admin/ProtectedRoute";
 import { AdminAuthProvider } from "./context/AdminAuthContext";
 
@@ -38,6 +39,14 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <AnimationSettings />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="resume"
+              element={
+                <ProtectedRoute>
+                  <ResumeManager />
                 </ProtectedRoute>
               }
             />
