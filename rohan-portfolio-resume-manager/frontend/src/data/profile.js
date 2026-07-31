@@ -1,0 +1,21 @@
+export const profile = {
+  name: "Rohan",
+  title: "Full-Stack MERN Developer",
+  secondaryTitle: "Cybersecurity Enthusiast",
+  tagline: "I build secure, scalable and user-focused web applications with modern technologies.",
+  location: "Faridabad, Haryana, India",
+  email: "rohaan2611@gmail.com",
+  phone: "+91 9654605935",
+  whatsapp: "https://wa.me/919654605935",
+  github: "https://github.com/rohan850683",
+  linkedin: "https://www.linkedin.com/in/rohan2611",
+  instagram: "https://www.instagram.com/rohaan_vines",
+  resumeUrl: "/resume-rohan.pdf",
+  education: {
+    degree: "Bachelor of Computer Applications",
+    college: "DAV Centenary College, MDU",
+    graduation: "2027",
+  },
+  availability: "Internship and entry-level opportunities",
+  interests: ["Web Development", "Cybersecurity", "Python"],
+};
